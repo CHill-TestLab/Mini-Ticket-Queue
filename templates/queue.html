@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Household Queue</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Household Queue</h1>
+    <p>{{ total }} job{{ '' if total == 1 else 's' }} to do</p>
+    <input id="search" type="search" placeholder="Filter jobs…" autocomplete="off">
+  </header>
+
+  <main>
+    {% for area, jobs in groups.items() %}
+    <section class="area">
+      <h2>{{ area }} <span class="count">{{ jobs|length }}</span></h2>
+      <ul>
+        {% for job in jobs %}
+        <li class="card">
+          <span class="title">{{ job.Title }}</span>
+          {% if job.Project %}<span class="pill">{{ job.Project }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </main>
+
+  <script>
+    const q = document.getElementById('search');
+    q.addEventListener('input', () => {
+      const term = q.value.toLowerCase();
+      document.querySelectorAll('.card').forEach(c => {
+        c.hidden = !c.textContent.toLowerCase().includes(term);
+      });
+    });
+  </script>
+</body>
+</html>
