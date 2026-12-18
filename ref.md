@@ -19,4 +19,25 @@ https://www.geeksforgeeks.org/pandas/dataframe-vs-series-in-pandas/
 
 ## Flask
 
+### SQLite3 with Flask
+https://flask.palletsprojects.com/en/stable/patterns/sqlite3/
+##### I swapped out panda dataframes for a SQLite database
 
+### HTTP Request Methods
+https://www.w3schools.com/tags/ref_httpmethods.asp
+
+## sqlite3
+
+
+### creating tables
+https://www.sqlitetutorial.net/sqlite-python/creating-tables/
+https://adamtlee.medium.com/data-creating-a-database-with-sqlite3-and-python-82c200a14b6b
+
+### importing CSV 
+https://www.freecodecamp.org/news/work-with-sqlite-in-python-handbook/#heading-how-to-export-and-import-data-bonus-section /// This one wasn't very clear 
+https://tongere.hashnode.dev/python-sqlite3-with-csv-and-pandas
+
+### Tuples
+https://www.w3schools.com/python/python_tuples.asp
+
+##### within a looped cursor.execute() I didn't specify each row as a TUPLE
