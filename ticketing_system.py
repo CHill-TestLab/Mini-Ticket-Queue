@@ -3,6 +3,8 @@ import pandas as pd
 from pathlib import Path
 import sqlite3
 import csv
+import flask_sqlalchemy import SQLalchemy
+
 
 # Python Webserver
 queue = Flask(__name__)
@@ -37,6 +39,7 @@ else:
 
 ### SQLITE DATABASE ###
 
+#TODO: If db not exist, then:
 queue_db = "queue.db"
 with sqlite3.connect(queue_db) as connection:
     cursor = connection.cursor()
@@ -84,7 +87,6 @@ def close_connection(exception):
     if db is not None:
         db.close()
 
-# I think I need a GET request, maybe POST for data flowing back via the webpage
 
 @queue.route("/")
     def ticketing_system():
