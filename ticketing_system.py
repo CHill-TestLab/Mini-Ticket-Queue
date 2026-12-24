@@ -3,11 +3,9 @@ import pandas as pd
 from pathlib import Path
 import sqlite3
 import csv
-import flask_sqlalchemy import SQLalchemy
+from flask_sqlalchemy import SQLAlchemy
 
 
-# Python Webserver
-queue = Flask(__name__)
 
 
 ### CREATION/VALIDATION OF CSV ###
@@ -37,42 +35,64 @@ else:
         df1.to_csv(joblist_path, index=False)
 
 
-### SQLITE DATABASE ###
+### Python Webserver ###
+queue = Flask(__name__)
 
-#TODO: If db not exist, then:
-queue_db = "queue.db"
-with sqlite3.connect(queue_db) as connection:
-    cursor = connection.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS queue (
-            Description text NOT NULL,
-            Area text,
-            Assignee text, 
-            Opened DATE,  
-            Priority INTEGER 
-        );""")
-with open(joblist_path, "r") as f:
-    csv_r = csv.reader(f)
-    next(csv_r)
+app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite3://queue.db"
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-    for row in csv_r:
-        cursor.execute(
-            """INSERT INTO queue (
-            Description, 
-            Area, 
-            Assignee, 
-            Opened, 
-            Priority) 
-            VALUES (?, ?, ?, ?, ?)""",
-            row[:5],
-        )
-    connection.commit()
-    connection.close()
-    print("Success")
+
+### Database ###
+db = SQLAlchemy(queue)
+
+class Queue(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    priority = db.Column(db.String(10), nullable=True)
+    description = db.Column(db.String(160), nullable=False)
+    area = db.Column(db.String, defailt=False, nullable=False)
+    created_at = db.Columb(db.DateTime, default=datetime.now(UTC+10), nullable=False)
+    assignee = db.Column(db.String(15), nullable=True)
+    status = db.Column(db.String(15), nullable=False)
+
+
+
+### Old SQLITE DATABASE ###
+{{{
+# : If db not exist, then:
+# queue_db = "queue.db"
+# with sqlite3.connect(queue_db) as connection:
+#     cursor = connection.cursor()
+#     cursor.execute("""
+#         CREATE TABLE IF NOT EXISTS queue (
+#             Description text NOT NULL,
+#             Area text,
+#             Assignee text, 
+#             Opened DATE,  
+#             Priority INTEGER 
+#         );""")
+# with open(joblist_path, "r") as f:
+#     csv_r = csv.reader(f)
+#     next(csv_r)
+# 
+#     for row in csv_r:
+#         cursor.execute(
+#             """INSERT INTO queue (
+#             Description, 
+#             Area, 
+#             Assignee, 
+#             Opened, 
+#             Priority) 
+#             VALUES (?, ?, ?, ?, ?)""",
+#             row[:5],
+#         )
+#     connection.commit()
+#     connection.close()
+#     print("Success")
+}}}
 
 ### FRONTEND WEBPAGE ###
 
-### WebPage Reads from CSV to display data:w
+### WebPage Reads from CSV to display data
 
 
 def get_db():
