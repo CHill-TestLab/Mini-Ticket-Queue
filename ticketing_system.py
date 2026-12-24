@@ -1,12 +1,8 @@
-from flask import *
-import pandas as pd
 from pathlib import Path
-import sqlite3
-import csv
-from flask_sqlalchemy import SQLAlchemy
 
-
-
+import pandas as pd
+from flask import Flask, flash, redirect, render_template, request, url_for
+from flask_sqlalchemy import SQLAlchemy, func
 
 ### CREATION/VALIDATION OF CSV ###
 
@@ -38,79 +34,37 @@ else:
 ### Python Webserver ###
 queue = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite3://queue.db"
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+queue.config["SQLALCHEMY_DATABASE_URI"] = "sqlite3://queue.db"
+queue.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 
 ### Database ###
 db = SQLAlchemy(queue)
+
 
 class Queue(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     priority = db.Column(db.String(10), nullable=True)
     description = db.Column(db.String(160), nullable=False)
     area = db.Column(db.String, defailt=False, nullable=False)
-    created_at = db.Columb(db.DateTime, default=datetime.now(UTC+10), nullable=False)
+    created_at = db.Column(
+        db.DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     assignee = db.Column(db.String(15), nullable=True)
     status = db.Column(db.String(15), nullable=False)
 
 
-
-### Old SQLITE DATABASE ###
-{{{
-# : If db not exist, then:
-# queue_db = "queue.db"
-# with sqlite3.connect(queue_db) as connection:
-#     cursor = connection.cursor()
-#     cursor.execute("""
-#         CREATE TABLE IF NOT EXISTS queue (
-#             Description text NOT NULL,
-#             Area text,
-#             Assignee text, 
-#             Opened DATE,  
-#             Priority INTEGER 
-#         );""")
-# with open(joblist_path, "r") as f:
-#     csv_r = csv.reader(f)
-#     next(csv_r)
-# 
-#     for row in csv_r:
-#         cursor.execute(
-#             """INSERT INTO queue (
-#             Description, 
-#             Area, 
-#             Assignee, 
-#             Opened, 
-#             Priority) 
-#             VALUES (?, ?, ?, ?, ?)""",
-#             row[:5],
-#         )
-#     connection.commit()
-#     connection.close()
-#     print("Success")
-}}}
-
-### FRONTEND WEBPAGE ###
-
-### WebPage Reads from CSV to display data
+@queue.get("/")
+def home():
+    return render_template("index.html")
 
 
-def get_db():
-    db = getattr(g, '_database', None)
-    if db is None:
-        db = g._database = sqlite3.connect(queue_db)
-    return db
-
-@app.teardown_appcontext
-def close_connection(exception):
-    db = getattr(g, '_database', None)
-    if db is not None:
-        db.close()
-
-
-@queue.route("/")
-    def ticketing_system():
-        cur = get_db().cursor()
-        
-
-            return render_template("queue.html", total=len(df))
+@queue.post("/add")
+def add():
+    description = request.form.get("description", "").strip()
+    if not description:
+        flash("Enter description here: ")
+        return redirect(url_for("home"))
+    db.session.add(queue(title=description))
+    db.session.commit()
+    flash("Task added")
