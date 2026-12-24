@@ -41,3 +41,9 @@ https://tongere.hashnode.dev/python-sqlite3-with-csv-and-pandas
 https://www.w3schools.com/python/python_tuples.asp
 
 ##### within a looped cursor.execute() I didn't specify each row as a TUPLE
+
+### SQLAlchemy
+https://youtube.com/playlist?list=PLMLdiraLeES2VyXBZusCdkcvDByKStS_-&si=MfdgiWhgLZZc83zT
+##### I was having trouble figuring out how to display sqlite3 in html simply
+##### This video series showed me SQLAlchemy, and reintroduced jinja
+##### I created a new branch on git to save my old work, then refactored the database schema
