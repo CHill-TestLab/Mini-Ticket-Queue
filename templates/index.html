@@ -4,10 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Queue</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="static/style.css">
 </head>
 <body>
     <br>
-  {{ data_var|safe }}
-</body>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ Queue.id }}</td>
+        <td>{{ Queue.priority }}</td>
+        <td>{{ Queue.description}}</td>
+        <td>{{ Queue.assignee}}</td>
+        <td>{{ Queue.status}}</td>
+      {% endfor %}
+    </tbody>
+  </table>
+  </body>
 </html>

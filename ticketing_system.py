@@ -2,7 +2,9 @@ from pathlib import Path
 
 import pandas as pd
 from flask import Flask, flash, redirect, render_template, request, url_for
-from flask_sqlalchemy import SQLAlchemy, func
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import func
+import os
 
 ### CREATION/VALIDATION OF CSV ###
 
@@ -34,19 +36,24 @@ else:
 ### Python Webserver ###
 queue = Flask(__name__)
 
-queue.config["SQLALCHEMY_DATABASE_URI"] = "sqlite3://queue.db"
+queue.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///queue.db"
 queue.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 
 ### Database ###
 db = SQLAlchemy(queue)
 
+with queue.app_context():
+    if not os.path.exists("queue.db"):
+        db.create_all()
 
+
+# Columns
 class Queue(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     priority = db.Column(db.String(10), nullable=True)
     description = db.Column(db.String(160), nullable=False)
-    area = db.Column(db.String, defailt=False, nullable=False)
+    area = db.Column(db.String, nullable=False)
     created_at = db.Column(
         db.DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -56,6 +63,7 @@ class Queue(db.Model):
 
 @queue.get("/")
 def home():
+
     return render_template("index.html")
 
 
@@ -68,3 +76,9 @@ def add():
     db.session.add(queue(title=description))
     db.session.commit()
     flash("Task added")
+
+
+@queue.route("/")
+def index():
+    items = db.session.execute(db.select(Queue)).scalars().all()
+    return render_template("index.html", items=items)
