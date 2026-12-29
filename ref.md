@@ -44,6 +44,11 @@ https://www.w3schools.com/python/python_tuples.asp
 
 ### SQLAlchemy
 https://youtube.com/playlist?list=PLMLdiraLeES2VyXBZusCdkcvDByKStS_-&si=MfdgiWhgLZZc83zT
+
 ##### I was having trouble figuring out how to display sqlite3 in html simply
 ##### This video series showed me SQLAlchemy, and reintroduced jinja
 ##### I created a new branch on git to save my old work, then refactored the database schema
+
+https://flask-sqlalchemy.readthedocs.io/en/stable/quickstart/
+
+##### the video only took me so far, transitioned to docs to get db working
