@@ -4,6 +4,7 @@ import pandas as pd
 from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import func
+from sqlalchemy_utils import database_exists, create_database
 import os
 
 ### CREATION/VALIDATION OF CSV ###
@@ -39,9 +40,9 @@ queue = Flask(__name__)
 queue.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///queue.db"
 queue.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-
 ### Database ###
-db = SQLAlchemy(queue)
+
+db = SQLAlchemy()
 
 with queue.app_context():
     if not os.path.exists("queue.db"):
