@@ -1,16 +1,15 @@
 from flask import Flask, flash, redirect, render_template, request, url_for
-from sqlalchemy import Column, Integer, String, create_engine
+from sqlalchemy import Column, Integer, String, create_engine, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.sql import func
 
 queue = Flask(__name__)
 
-# ===== SQLAlchemy =====
+# ======= SQLAlchemy =======
 
 engine = create_engine("sqlite:///queue.db", echo=True)
 
 Base = declarative_base()
-
-# TODO: need to define db
 
 
 # Define Schema
@@ -20,9 +19,9 @@ class Queue(Base):
     priority = Column(String(10), nullable=True)
     description = Column(String(160), nullable=False)
     area = Column(String, nullable=False)
-    # created_at = Column(
-    # DateTime(timezone=True), server_default=func.now(), nullable=False
-    # )
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     assignee = Column(String(15), nullable=True)
     status = Column(String(15), nullable=False)
 
@@ -34,7 +33,7 @@ session = Session()
 
 session.commit()
 
-# ========== Flask ===========
+# ======= Flask ========
 
 
 @queue.get("/")
@@ -49,12 +48,12 @@ def add():
     if not description:
         flash("Enter description here: ")
         return redirect(url_for("home"))
-    session.add(queue(title=description))
-    session.commit()
+    queue.session.add(queue(title=description))
+    queue.session.commit()
     flash("Task added")
 
 
 @queue.route("/")
 def index():
-    items = session.execute(select(Queue)).scalars().all()
+    items = queue.session.execute(queue.select(Queue)).scalars().all()
     return render_template("index.html", items=items)
