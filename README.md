@@ -1,8 +1,17 @@
-# Mini Ticket Queue
+# Mini Job Board
 
-Currently working on separate branch to get SQL alchemy working.
+Intent:
+- Visualise all jobs/tasks that need to be done 
+- Store and analyse data collected from jobs
 
-In Summary this project:
+### Components:
 
-- A Pipe from the todo cmdline app to a CRUD web app formatted as a ticket queue
-- Will wipe and use an old tablet as main interface for this app
+##### .txt to .csv converter
+- An extension tailored for the todo.sh cmdline application
+
+##### Database 
+- SQLAlchemy: SQLite
+
+##### WebServer
+- Flask
+
