@@ -20,9 +20,9 @@ class Queue(Base):
     priority = Column(String(10), nullable=True)
     description = Column(String(160), nullable=False)
     area = Column(String, nullable=False)
-    created_at = Column(
-        # DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+    # created_at = Column(
+    # DateTime(timezone=True), server_default=func.now(), nullable=False
+    # )
     assignee = Column(String(15), nullable=True)
     status = Column(String(15), nullable=False)
 
