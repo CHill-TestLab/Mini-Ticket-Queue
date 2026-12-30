@@ -5,7 +5,7 @@ from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import func
 from sqlalchemy_utils import database_exists, create_database
-import os
+from sqlalchemy.orm import DeclarativeBase
 
 ### CREATION/VALIDATION OF CSV ###
 
@@ -40,16 +40,12 @@ queue = Flask(__name__)
 queue.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///queue.db"
 queue.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+db = SQLAlchemy(model_class=DeclarativeBase)
+
 ### Database ###
 
-db = SQLAlchemy()
 
-with queue.app_context():
-    if not os.path.exists("queue.db"):
-        db.create_all()
-
-
-# Columns
+# Define Schema
 class Queue(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     priority = db.Column(db.String(10), nullable=True)
@@ -60,6 +56,18 @@ class Queue(db.Model):
     )
     assignee = db.Column(db.String(15), nullable=True)
     status = db.Column(db.String(15), nullable=False)
+
+
+with queue.app_context():
+    if not ("queue.db"):
+        db.create_all()
+
+with open(joblist_path, "r") as f:
+    conn = queue.raw_connection()
+    cursor = conn.cursor()
+    cmd = "COPY joblist_path(col1, col2, col3, col4) FROM STDIN WITH (FORMAT CSV, HEADER TRUE)"
+    cursor.copy_expert(cmd, f)
+    conn.commit()
 
 
 @queue.get("/")
