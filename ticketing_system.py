@@ -1,10 +1,11 @@
 from flask import Flask, flash, redirect, render_template, request, url_for
-from sqlalchemy import Column, Integer, String, create_engine, func
-from sqlalchemy.orm import declarative_base
-
-# ===== SQLAlchemy/Flask =====
+from sqlalchemy import Column, Integer, String, create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 queue = Flask(__name__)
+
+# ===== SQLAlchemy =====
+
 engine = create_engine("sqlite:///queue.db", echo=True)
 
 Base = declarative_base()
@@ -26,12 +27,13 @@ class Queue(Base):
     status = Column(String(15), nullable=False)
 
 
-Base.metadata.creat_all(engine)
+Base.metadata.create_all(engine)
 
 Session = sessionmaker(bind=engine)
 session = Session()
 
 session.commit()
+
 # ========== Flask ===========
 
 
