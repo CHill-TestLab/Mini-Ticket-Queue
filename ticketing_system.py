@@ -3,9 +3,9 @@ from sqlalchemy import Column, Integer, String, create_engine, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.sql import func
 
-queue = Flask(__name__)
+app = Flask(__name__)
 
-# ======= SQLAlchemy =======
+# ========= SQLAlchemy =========
 
 engine = create_engine("sqlite:///queue.db", echo=True)
 
@@ -16,44 +16,41 @@ Base = declarative_base()
 class Queue(Base):
     __tablename__ = "queue"
     id = Column(Integer, primary_key=True)
-    priority = Column(String(10), nullable=True)
+    priority = Column(String(10), nullable=False)
     description = Column(String(160), nullable=False)
     area = Column(String, nullable=False)
-    created_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-    assignee = Column(String(15), nullable=True)
+    # created_at = Column(
+    #    DateTime(timezone=False), server_default=func.now(), nullable=True
+    # )
+    assignee = Column(String(15), nullable=False)
     status = Column(String(15), nullable=False)
 
 
 Base.metadata.create_all(engine)
+SessionLocal = sessionmaker(bind=engine)
 
-Session = sessionmaker(bind=engine)
-session = Session()
+with SessionLocal() as session:
+    test_row = Queue(
+        priority="High",
+        description="Check database table rendering",
+        area="Backend",
+        assignee="Alex",
+        status="Open",
+    )
+    session.add(test_row)
+    session.commit()
+# session = Session()
 
-session.commit()
+# display_table = session.query(Queue).all()
+
+# session.commit()
 
 # ======= Flask ========
 
 
-@queue.get("/")
-def home():
-
-    return render_template("index.html")
-
-
-@queue.post("/add")
-def add():
-    description = request.form.get("description", "").strip()
-    if not description:
-        flash("Enter description here: ")
-        return redirect(url_for("home"))
-    queue.session.add(queue(title=description))
-    queue.session.commit()
-    flash("Task added")
-
-
-@queue.route("/")
+@app.route("/", methods=["GET"])
 def index():
-    items = queue.session.execute(queue.select(Queue)).scalars().all()
-    return render_template("index.html", items=items)
+    with SessionLocal() as session:
+        display_table = session.query(Queue).all()
+
+    return render_template("index.html", display_table=display_table)

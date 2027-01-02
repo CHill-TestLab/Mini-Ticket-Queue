@@ -1,30 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Queue</title>
-    <link rel="stylesheet" href="static/style.css">
-</head>
-<body>
-    <br>
-  <table>
+{% extends "base.html" %}
+
+{% block content %}
+<table>
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Name</th>
+        <th> Id </th>
+        <th> Priority</th>
+        <th> Description</th>
+        <th> Area </th>
+        <th> Date </th>
+        <th> Status </th>
+        <th> Assignee </th>
       </tr>
     </thead>
     <tbody>
-      {% for item in items %}
-      <tr>
-        <td>{{ Queue.id }}</td>
-        <td>{{ Queue.priority }}</td>
-        <td>{{ Queue.description}}</td>
-        <td>{{ Queue.assignee}}</td>
-        <td>{{ Queue.status}}</td>
-      {% endfor %}
+        {% for row in display_table %}
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.priority }}</td>
+          <td>{{ row.description }}</td>
+          <td>{{ row.area }}</td>
+         <!--<-td>{{ row.created_at }}</td> -->
+          <td>{{ row.assignee }}</td>
+          <td>{{ row.status }}</td>
+        </tr>
+        {% endfor %}
     </tbody>
-  </table>
-  </body>
-</html>
+</table>
+{% endblock %}
+
